@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="口算练习">
+<meta name="theme-color" content="#f7f9ff">
+<meta name="format-detection" content="telephone=no">
+<title>二年级两步混合运算 · 20题</title>
+<style>
+  :root{
+    --bg1:#eaf4ff;
+    --bg2:#fdf1e3;
+    --ink:#22314d;
+    --ink-soft:#6b7a95;
+    --blue-deep:#1d4ed8;
+    --green:#16a34a;
+    --red:#e11d48;
+    --orange:#f59e0b;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #d8ecff 0%, rgba(216,236,255,0) 60%),
+      radial-gradient(1000px 600px at 110% 10%, #ffe9cf 0%, rgba(255,233,207,0) 55%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    display:flex;justify-content:center;
+    padding:18px 14px 28px;
+  }
+  .app{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;}
+
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .title{font-size:19px;font-weight:800;letter-spacing:.5px;}
+  .title span{display:block;font-size:12px;font-weight:500;color:var(--ink-soft);letter-spacing:0;margin-top:2px;}
+  .again{
+    flex:none;border:none;background:#fff;color:var(--blue-deep);
+    font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px;
+    box-shadow:0 4px 14px rgba(59,130,246,.16);cursor:pointer;
+  }
+  .again:active{transform:scale(.96);}
+
+  .actions{display:flex;align-items:center;gap:8px;flex:none;}
+  .snd{
+    width:38px;height:38px;border:none;border-radius:12px;background:#fff;
+    font-size:17px;line-height:1;cursor:pointer;
+    box-shadow:0 4px 14px rgba(59,130,246,.16);
+    transition:transform .12s, opacity .2s;
+  }
+  .snd:active{transform:scale(.94);}
+  .snd.off{opacity:.55;}
+
+  .statusbar{
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:16px;padding:12px 14px;
+    box-shadow:0 10px 26px rgba(43,68,110,.08);
+    backdrop-filter:blur(6px);
+  }
+  .statusline{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:9px;}
+  .statusline b{color:var(--blue-deep);font-size:15px;}
+  .bar{height:9px;border-radius:999px;background:#e3ebf7;overflow:hidden;}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#60a5fa,#2563eb);transition:width .3s ease;}
+
+  .card{
+    background:var(--card);border-radius:26px;
+    padding:22px 18px 18px;
+    box-shadow:0 18px 40px rgba(35,60,100,.12);
+    position:relative;
+  }
+  .qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .qno{font-size:12px;font-weight:800;color:#9aa8c0;letter-spacing:1px;}
+  .tag{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;letter-spacing:.5px;background:#ffe9d6;color:#c2410c;}
+
+  .qtext{
+    font-size:36px;font-weight:800;text-align:center;letter-spacing:1px;
+    line-height:1.35;margin:10px 0 20px;word-break:break-word;
+    font-variant-numeric:tabular-nums;
+  }
+  .qtext.small{font-size:29px;letter-spacing:0;}
+  .qtext .op{color:var(--orange);margin:0 5px;}
+
+  .ansbox{
+    height:74px;border-radius:18px;border:2.5px dashed #cfdcf0;background:#f7faff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:40px;font-weight:800;color:var(--blue-deep);
+    font-variant-numeric:tabular-nums;letter-spacing:3px;
+    transition:border-color .2s, background .2s;
+  }
+  .ansbox.empty{color:#c3cfe3;font-size:26px;letter-spacing:1px;font-weight:700;}
+  .ansbox.ok{border-color:#7ed6a2;background:#effbf3;border-style:solid;color:var(--green);}
+  .ansbox.bad{border-color:#f8a5b8;background:#fff1f4;border-style:solid;color:var(--red);}
+
+  .tip{min-height:26px;margin-top:12px;text-align:center;font-size:15px;font-weight:700;color:var(--ink-soft);}
+  .tip.ok{color:var(--green);}
+  .tip.bad{color:var(--red);}
+
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;}
+  .key{
+    border:none;border-radius:16px;background:#fff;
+    font-size:26px;font-weight:800;color:var(--ink);
+    padding:16px 0;cursor:pointer;
+    box-shadow:0 6px 16px rgba(43,68,110,.10);
+    transition:transform .08s, box-shadow .2s;
+    font-variant-numeric:tabular-nums;
+  }
+  .key:active{transform:translateY(2px) scale(.98);box-shadow:0 2px 8px rgba(43,68,110,.12);}
+  .key.warn{color:var(--orange);font-size:17px;}
+  .key.go{
+    background:linear-gradient(180deg,#4f8ef7,#2563eb);color:#fff;font-size:18px;
+    box-shadow:0 10px 22px rgba(37,99,235,.32);
+  }
+
+  .result{display:none;}
+  .result.show{display:block;}
+  .hide{display:none !important;}
+  .score{
+    text-align:center;font-size:56px;font-weight:900;line-height:1;
+    background:linear-gradient(180deg,#2563eb,#60a5fa);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin:16px 0 4px;font-variant-numeric:tabular-nums;
+  }
+  .score small{font-size:20px;color:#9aa8c0;-webkit-text-fill-color:#9aa8c0;font-weight:700;}
+  .level{text-align:center;font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px;}
+  .meta{text-align:center;font-size:13px;color:var(--ink-soft);margin-bottom:16px;}
+  .wrongwrap{background:#f8faff;border-radius:16px;padding:12px 14px;margin-bottom:16px;}
+  .wrongwrap h3{font-size:13px;color:var(--ink-soft);margin:0 0 8px;font-weight:800;letter-spacing:.5px;}
+  .wrongitem{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;padding:5px 0;border-bottom:1px dashed #e6eefb;}
+  .wrongitem:last-child{border-bottom:none;}
+  .wrongitem em{font-style:normal;color:var(--green);}
+  .btn-main{
+    width:100%;border:none;border-radius:18px;padding:16px;
+    font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,#4f8ef7,#2563eb);
+    box-shadow:0 12px 26px rgba(37,99,235,.3);
+  }
+  .btn-main:active{transform:scale(.985);}
+
+  /* 平台叠加的水印/评论层：页面用不到，直接隐藏 */
+  #miaoda-html-comment,
+  iframe[src*="comment.doubao.link"],
+  iframe[src*="comment"][style*="position:fixed"]{
+    display:none !important;
+    visibility:hidden !important;
+    opacity:0 !important;
+    pointer-events:none !important;
+    clip-path:inset(100%) !important;
+  }
+  [class*="watermark"],[id*="watermark"],[class*="doubao-badge"]{display:none !important;}
+  /* 平台注入的评论工具条与角标（ccm-* 命名） */
+  [class^="ccm-"],[class*=" ccm-"],[id^="ccm-"]{display:none !important;}
+  img[src*="Doubao_watermark"]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="head">
+    <div class="title">二年级两步混合运算<span>20 道题 · 先乘除，后加减</span></div>
+    <div class="actions">
+      <button class="snd" id="btnSound" aria-label="声音开关" title="声音开关">🔊</button>
+      <button class="again" id="btnReset">换一套</button>
+    </div>
+  </div>
+
+  <div class="statusbar" id="statusbar">
+    <div class="statusline">
+      <span>第 <b id="idxNow">1</b> / 20 题</span>
+      <span>答对 <b id="scoreNow">0</b> 题</span>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <div id="quizArea">
+    <div class="card">
+      <div class="qhead">
+        <div class="qno" id="qno">QUESTION 1</div>
+      </div>
+      <div class="qtext" id="qtext">—</div>
+      <div class="ansbox empty" id="ansbox">请输入答案</div>
+      <div class="tip" id="tip">算好以后点数字，再点「确定」</div>
+    </div>
+
+    <div class="pad" id="pad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key warn" data-k="clear">清空</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key go" data-k="ok" id="btnOK">确定</button>
+    </div>
+  </div>
+
+  <div class="result card" id="resultArea">
+    <div class="score"><span id="finalScore">0</span><small> / 20</small></div>
+    <div class="level" id="levelText">继续加油</div>
+    <div class="meta" id="metaText">用时 —</div>
+    <div class="wrongwrap hide" id="wrongWrap">
+      <h3>错题回顾</h3>
+      <div id="wrongList"></div>
+    </div>
+    <button class="btn-main" id="btnAgain">再来一套</button>
+  </div>
+
+</div>
+
+<script>
+/* ========== 状态 ========== */
+const TOTAL = 20;
+const S = { qs: [], idx: 0, input: '', score: 0, locked: false, wrongs: [], startAt: 0 };
+
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const opHTML = s => s.replace(/([+\-×÷])/g, '<span class="op">$1</span>');
+
+/* ========== 八种两步题型，都不带括号 ========== */
+function qMix() {
+  const t = rnd(1, 8);
+  let a, b, c, q, s, ans;
+  if (t === 1) {                 // a × b + c
+    a = rnd(2, 9); b = rnd(2, 9);
+    c = rnd(2, Math.max(3, 100 - a * b));
+    s = a + ' × ' + b + ' + ' + c; ans = a * b + c;
+  } else if (t === 2) {          // a × b - c
+    a = rnd(2, 9); b = rnd(2, 9);
+    c = rnd(2, a * b - 1);
+    s = a + ' × ' + b + ' - ' + c; ans = a * b - c;
+  } else if (t === 3) {          // c + a × b
+    a = rnd(2, 9); b = rnd(2, 9);
+    c = rnd(2, Math.max(3, 100 - a * b));
+    s = c + ' + ' + a + ' × ' + b; ans = c + a * b;
+  } else if (t === 4) {          // a - b × c
+    b = rnd(2, 9); c = rnd(2, 9);
+    a = rnd(b * c + 2, 99);
+    s = a + ' - ' + b + ' × ' + c; ans = a - b * c;
+  } else if (t === 5) {          // d ÷ b + c
+    b = rnd(2, 9); q = rnd(2, 9);
+    c = rnd(2, Math.max(3, 100 - q));
+    s = (b * q) + ' ÷ ' + b + ' + ' + c; ans = q + c;
+  } else if (t === 6) {          // d ÷ b - c
+    b = rnd(2, 9); q = rnd(4, 9);
+    c = rnd(1, q - 2);
+    s = (b * q) + ' ÷ ' + b + ' - ' + c; ans = q - c;
+  } else if (t === 7) {          // c + d ÷ b
+    b = rnd(2, 9); q = rnd(2, 9);
+    c = rnd(2, Math.max(3, 100 - q));
+    s = c + ' + ' + (b * q) + ' ÷ ' + b; ans = c + q;
+  } else {                       // c - d ÷ b
+    b = rnd(2, 9); q = rnd(2, 8);
+    c = rnd(q + 2, 99);
+    s = c + ' - ' + (b * q) + ' ÷ ' + b; ans = c - q;
+  }
+  return { html: opHTML(s) + '<span class="op">=</span>', plain: s, ans };
+}
+
+/* ========== 组卷：20 题全是两步混合，不重复 ========== */
+function buildQuestions() {
+  const out = [], seen = new Set();
+  let guard = 0;
+  while (out.length < TOTAL && guard++ < 2000) {
+    const q = qMix();
+    if (seen.has(q.plain)) continue;
+    seen.add(q.plain);
+    out.push(q);
+  }
+  return out;
+}
+
+/* ========== 渲染 ========== */
+function renderQuestion() {
+  const q = S.qs[S.idx];
+  $('qno').textContent = 'QUESTION ' + (S.idx + 1);
+  const qt = $('qtext');
+  qt.innerHTML = q.html;
+  qt.className = 'qtext' + (q.plain.length > 11 ? ' small' : '');
+  $('idxNow').textContent = S.idx + 1;
+  $('scoreNow').textContent = S.score;
+  $('barFill').style.width = (S.idx / TOTAL * 100) + '%';
+  S.input = '';
+  S.locked = false;
+  paintAnswer();
+  setTip('算好以后点数字，再点「确定」', '');
+  $('btnOK').textContent = '确定';
+}
+
+function paintAnswer() {
+  const box = $('ansbox');
+  if (S.input === '') {
+    box.textContent = '请输入答案';
+    box.className = 'ansbox empty';
+  } else {
+    box.textContent = S.input;
+    box.className = 'ansbox';
+  }
+}
+
+function setTip(text, type) {
+  const t = $('tip');
+  t.textContent = text;
+  t.className = 'tip' + (type ? ' ' + type : '');
+}
+
+/* ========== 输入 ========== */
+function press(key) {
+  if (key === 'ok') { submit(); return; }
+  if (S.locked) return;
+  if (key === 'clear') { S.input = ''; paintAnswer(); return; }
+  if (S.input.length >= 3) return;
+  if (S.input === '0') S.input = '';
+  S.input += key;
+  paintAnswer();
+}
+
+/* ========== 判题 ========== */
+function submit() {
+  if (S.locked) { next(); return; }
+  if (S.input === '') { setTip('先输入答案再确定哦', 'bad'); return; }
+
+  const q = S.qs[S.idx];
+  const val = parseInt(S.input, 10);
+  S.locked = true;
+
+  if (val === q.ans) {
+    S.score++;
+    Sound.correct();
+    $('ansbox').className = 'ansbox ok';
+    setTip('答对啦，真棒！', 'ok');
+    $('scoreNow').textContent = S.score;
+    $('btnOK').textContent = '下一题';
+    setTimeout(next, 850);
+  } else {
+    Sound.wrong();
+    $('ansbox').className = 'ansbox bad';
+    setTip('正确答案是 ' + q.ans + '，再想一想', 'bad');
+    S.wrongs.push({ text: q.plain, ans: q.ans, mine: val });
+    $('btnOK').textContent = '下一题';
+  }
+}
+
+function next() {
+  if (S.idx < TOTAL - 1) { S.idx++; renderQuestion(); }
+  else { finish(); }
+}
+
+/* ========== 结果 ========== */
+function finish() {
+  $('barFill').style.width = '100%';
+  $('quizArea').classList.add('hide');
+  $('statusbar').classList.add('hide');
+  $('resultArea').classList.add('show');
+
+  $('finalScore').textContent = S.score;
+  let level = '继续加油，多练几遍就熟啦';
+  if (S.score === 20) level = '满分！先乘除后加减掌握得很稳';
+  else if (S.score >= 18) level = '非常棒，只差一点点';
+  else if (S.score >= 15) level = '不错，错的题再算一遍';
+  else if (S.score >= 12) level = '还可以，注意先算乘除';
+  $('levelText').textContent = level;
+
+  const sec = Math.max(1, Math.round((Date.now() - S.startAt) / 1000));
+  $('metaText').textContent = '用时 ' + Math.floor(sec / 60) + ' 分 ' + (sec % 60) + ' 秒';
+
+  const wrap = $('wrongWrap'), list = $('wrongList');
+  list.innerHTML = '';
+  if (S.wrongs.length === 0) {
+    wrap.classList.add('hide');
+  } else {
+    wrap.classList.remove('hide');
+    S.wrongs.forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'wrongitem';
+      div.innerHTML = '<span>' + w.text + ' = ' + w.mine + '</span><span>正确：<em>' + w.ans + '</em></span>';
+      list.appendChild(div);
+    });
+  }
+}
+
+/* ========== 开局 ========== */
+function start() {
+  S.qs = buildQuestions();
+  S.idx = 0; S.score = 0; S.wrongs = []; S.input = '';
+  S.locked = false; S.startAt = Date.now();
+  $('quizArea').classList.remove('hide');
+  $('statusbar').classList.remove('hide');
+  $('resultArea').classList.remove('show');
+  renderQuestion();
+}
+
+/* ========== 声音：木琴按键音 + 提示音 + 轻快背景音乐（纯合成，不需要音频文件） ========== */
+const Sound = (() => {
+  let ctx = null, master = null, sfx = null, bgm = null;
+  let on = true, musicOn = false, timer = null;
+  let barIdx = 0, nextBar = 0;
+
+  const N = {
+    C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+    C3:130.81, F3:174.61, G3:196.00, A3:220.00,
+    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00,
+    C6:1046.50, E6:1318.51, G6:1567.98
+  };
+
+  function init() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = on ? 1 : 0; master.connect(ctx.destination);
+    sfx = ctx.createGain(); sfx.gain.value = 0.55; sfx.connect(master);
+    bgm = ctx.createGain(); bgm.gain.value = 0.55; bgm.connect(master);
+    return ctx;
+  }
+  function resume() {
+    if (!ctx) return;
+    try {
+      if (ctx.state !== 'running') {
+        const p = ctx.resume();
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  /* 木琴 / 铃片音色：三角波 + 高八度泛音，快起快落 */
+  function marimba(freq, t, dur, gain, dest) {
+    if (!ctx) return;
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+    const g = ctx.createGain(), g2 = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2.01, t);
+    g2.gain.value = 0.28;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(dest || sfx);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+
+  function padNote(freq, t, dur, gain, dest) {
+    if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest || bgm); o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  /* 宝宝巴士那类儿童 App 的 BGM 听感：木琴主旋律 + 每拍弹跳低音 + 轻鼓点 + 沙锤，8 小节循环 */
+  const BEAT = 0.45;            // ~133 BPM，活泼但不赶
+  const BAR = BEAT * 4;
+  const MELODY = [
+    [['G5', .5], ['G5', .5], ['E5', .5], ['G5', .5], ['A5', 1], ['G5', 1]],
+    [['E5', .5], ['E5', .5], ['C5', .5], ['E5', .5], ['D5', 1], ['C5', 1]],
+    [['D5', .5], ['D5', .5], ['E5', .5], ['D5', .5], ['C5', 1], ['D5', 1]],
+    [['E5', 2], ['C5', 2]],
+    [['G5', .5], ['G5', .5], ['E5', .5], ['G5', .5], ['A5', 1], ['G5', 1]],
+    [['E5', .5], ['E5', .5], ['C5', .5], ['E5', .5], ['D5', 1], ['C5', 1]],
+    [['A5', .5], ['A5', .5], ['G5', .5], ['A5', .5], ['C6', 1], ['A5', 1]],
+    [['G5', 2], ['C5', 2]]
+  ];
+  const BASS = ['C3', 'C3', 'F3', 'G3', 'C3', 'C3', 'F3', 'C3'];
+  const STAB = ['E4', 'E4', 'A4', 'B4', 'E4', 'E4', 'A4', 'E4'];
+
+  let noiseBuf = null;
+  function shaker(t, gain) {
+    if (!ctx) return;
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.12), ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 5600; bp.Q.value = 0.9;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    src.connect(bp); bp.connect(g); g.connect(bgm);
+    src.start(t); src.stop(t + 0.11);
+  }
+
+  function kick(t, gain) {
+    if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(120, t);
+    o.frequency.exponentialRampToValueAtTime(58, t + 0.1);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(bgm); o.start(t); o.stop(t + 0.2);
+  }
+
+  function scheduleBar() {
+    if (!ctx) return;
+    const bar = barIdx % MELODY.length;
+    const base = nextBar;
+    let t = base;
+    MELODY[bar].forEach(([k, b]) => {
+      if (k && N[k]) marimba(N[k], t, b * BEAT * 0.6, 0.18, bgm);
+      t += b * BEAT;
+    });
+    /* 每拍弹跳低音 + 2/4 拍和弦短击 */
+    for (let i = 0; i < 4; i++) {
+      marimba(N[BASS[bar]], base + i * BEAT, 0.34, 0.075, bgm);
+    }
+    [1, 3].forEach(b => {
+      marimba(N[STAB[bar]], base + b * BEAT, 0.22, 0.055, bgm);
+      shaker(base + b * BEAT, 0.032);
+    });
+    kick(base, 0.085);
+    kick(base + BEAT * 2, 0.07);
+    barIdx++; nextBar += BAR;
+  }
+
+  function pump() {
+    if (!ctx || !musicOn || !on) return;
+    if (ctx.state !== 'running') { resume(); return; }
+    if (!nextBar || nextBar < ctx.currentTime - 0.6) nextBar = ctx.currentTime + 0.12;
+    let guard = 0;
+    while (nextBar < ctx.currentTime + 0.9 && guard++ < 8) scheduleBar();
+  }
+
+  function startMusic() {
+    if (!init() || musicOn) return;
+    musicOn = true;
+    barIdx = 0;
+    nextBar = 0;
+    clearInterval(timer);
+    timer = setInterval(pump, 200);
+    pump();
+  }
+
+  function stopMusic() {
+    musicOn = false;
+    clearInterval(timer); timer = null;
+  }
+
+  let wd = null;
+  function unlock() {
+    if (!init()) return;
+    resume();
+    if (on) startMusic();
+    if (wd) return;
+    wd = setInterval(() => {
+      if (!ctx || !on) return;
+      if (ctx.state !== 'running') resume();
+      else if (!musicOn) startMusic();
+      else pump();
+    }, 900);
+  }
+
+  const PITCH = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D5, N.E5, N.G5, N.A5];
+
+  return {
+    unlock,
+    click(digit) {
+      if (!ctx || !on) return;
+      const d = parseInt(digit, 10);
+      const f = isNaN(d) ? N.A5 : PITCH[d];
+      marimba(f, ctx.currentTime, 0.18, 0.3);
+    },
+    ok() {
+      if (!ctx || !on) return;
+      marimba(N.E5, ctx.currentTime, 0.16, 0.26);
+      marimba(N.A5, ctx.currentTime + 0.07, 0.2, 0.22);
+    },
+    correct() {
+      if (!ctx || !on) return;
+      const t = ctx.currentTime;
+      [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => marimba(f, t + i * 0.075, 0.28, 0.24));
+      marimba(N.G6, t + 0.32, 0.35, 0.12);
+    },
+    wrong() {
+      if (!ctx || !on) return;
+      const t = ctx.currentTime;
+      padNote(311.13, t, 0.16, 0.16, sfx);
+      padNote(233.08, t + 0.14, 0.22, 0.14, sfx);
+    },
+    toggle() {
+      on = !on;
+      if (on) { if (init()) { resume(); startMusic(); } }
+      else stopMusic();
+      if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05);
+      try { localStorage.setItem('mm_sound', on ? '1' : '0'); } catch (e) {}
+      return on;
+    },
+    isOn() { return on; }
+  };
+})();
+
+/* ========== 事件 ========== */
+$('pad').addEventListener('click', e => {
+  const btn = e.target.closest('.key');
+  if (!btn) return;
+  if (btn.dataset.k === 'ok') Sound.ok(); else Sound.click(btn.dataset.k);
+  press(btn.dataset.k);
+});
+$('btnAgain').addEventListener('click', start);
+$('btnReset').addEventListener('click', start);
+
+/* 声音开关 */
+$('btnSound').addEventListener('click', e => {
+  e.stopPropagation();
+  const on = Sound.toggle();
+  $('btnSound').textContent = on ? '🔊' : '🔇';
+  $('btnSound').classList.toggle('off', !on);
+});
+
+/* 首次触摸/按键后解锁音频（手机浏览器要求用户手势） */
+const wake = () => Sound.unlock();
+['touchstart', 'touchend', 'pointerdown', 'mousedown', 'keydown', 'click'].forEach(ev => {
+  document.addEventListener(ev, wake, { passive: true, capture: true });
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+window.addEventListener('pageshow', wake);
+window.addEventListener('focus', wake);
+
+document.addEventListener('keydown', e => {
+  if ($('quizArea').classList.contains('hide')) return;
+  if (e.key >= '0' && e.key <= '9') { Sound.click(e.key); press(e.key); e.preventDefault(); }
+  else if (e.key === 'Enter') { Sound.ok(); press('ok'); e.preventDefault(); }
+  else if (e.key === 'Backspace') {
+    if (!S.locked) { S.input = S.input.slice(0, -1); paintAnswer(); }
+    e.preventDefault();
+  }
+});
+
+/* 恢复上次的声音设置 */
+try {
+  if (localStorage.getItem('mm_sound') === '0') {
+    $('btnSound').textContent = '🔇';
+    $('btnSound').classList.add('off');
+    if (Sound.isOn()) Sound.toggle();
+  }
+} catch (e) {}
+
+start();
+</script>
+
+<script>
+/* 隐藏页面里平台自动挂的角标（右下角“豆包生成”之类），不影响页面内容 */
+(function () {
+  const clean = t => (t || '').replace(/\s/g, '');
+
+  function hideEl(el) {
+    if (!el || el === document.body || el === document.documentElement) return;
+    if (el.dataset && el.dataset.keepMe) return;
+    el.style.setProperty('display', 'none', 'important');
+  }
+
+  function sweep() {
+    // 1) 常见角标命名
+    document.querySelectorAll('[class*="watermark"],[id*="watermark"],[class*="doubao-badge"],[id*="doubao"], [class*="badge"]').forEach(el => {
+      const t = clean(el.textContent);
+      if (t.length <= 16) hideEl(el);
+    });
+
+    // 2) 悬浮在右下角、文字里带“豆包 / Doubao”的小块（中英文都覆盖）
+    Array.from(document.body.children).forEach(el => {
+      const t = clean(el.textContent);
+      if (!t || t.length > 40) return;
+      if (t.indexOf('豆包') === -1 && !/doubao/i.test(t)) return;
+      const cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.position === 'sticky' || cs.position === 'absolute') hideEl(el);
+    });
+
+    // 3) 平台注入的评论工具条 / 角标（ccm-* 类名，含水印图片）
+    document.querySelectorAll('[class^="ccm-"],[class*=" ccm-"],[id^="ccm-"],img[src*="Doubao_watermark"]').forEach(el => {
+      if (el.closest('.app')) return;
+      hideEl(el);
+    });
+
+    // 4) 兜底：任何贴在视口底部右侧、尺寸很小的悬浮元素
+    const vw = innerWidth, vh = innerHeight;
+    Array.from(document.body.children).forEach(el => {
+      if (el.classList.contains('app')) return;
+      const cs = getComputedStyle(el);
+      if (cs.position !== 'fixed' && cs.position !== 'absolute') return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (r.width > 300 || r.height > 120) return;
+      if (r.bottom > vh * 0.72 && r.right > vw * 0.55) hideEl(el);
+    });
+
+    // 5) 评论/水印 iframe 直接移除
+    document.querySelectorAll('#miaoda-html-comment, iframe[src*="comment.doubao.link"]').forEach(el => {
+      el.style.setProperty('display', 'none', 'important');
+      el.style.setProperty('clip-path', 'inset(100%)', 'important');
+      try { el.remove(); } catch (e) {}
+    });
+  }
+
+  // 页面内容区标记为保留，避免被误伤
+  const app = document.querySelector('.app');
+  if (app) app.dataset.keepMe = '1';
+
+  [0, 300, 800, 1500, 3000].forEach(ms => setTimeout(sweep, ms));
+  document.addEventListener('DOMContentLoaded', sweep);
+  window.addEventListener('load', sweep);
+
+  // 角标如果是后插进来的，监听再加一次
+  try {
+    new MutationObserver(sweep).observe(document.body, { childList: true });
+  } catch (e) {}
+})();
+</script>
+<script>
+/* 添加到主屏幕后以全屏应用方式启动，不显示地址栏 */
+try {
+  const mf = {
+    name: '口算练习', short_name: '口算',
+    start_url: location.href, scope: './', display: 'standalone', orientation: 'portrait',
+    background_color: '#f7f9ff', theme_color: '#f7f9ff'
+  };
+  const blob = new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' });
+  const l = document.createElement('link');
+  l.rel = 'manifest'; l.href = URL.createObjectURL(blob);
+  document.head.appendChild(l);
+} catch (e) {}
+</script>
+</body>
+</html>
